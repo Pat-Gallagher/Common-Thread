@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Common Thread</title>
+<meta name="claude:search" content="A plain, word-tile puzzle game. Look at a set of objects and guess the rule that links them, with up to two hints and a difficulty indicator, with red herrings.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#fff;--ink:#121212;--tile:#efefe6;--line:#878a8c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121213;--ink:#f4f4f4;--tile:#3a3a3c;--line:#818384;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:520px;margin:0 auto;padding:16px 12px 40px;text-align:center}
+h1{font-size:1.3rem;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+button,input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--ink);border-radius:999px;padding:9px 16px}
+input{border-radius:6px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+.stack{display:flex;flex-direction:column;gap:10px;align-items:center}
+.stack button{width:160px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0;list-style:none}
+#grid li{display:flex;align-items:center;justify-content:center;min-height:76px;padding:6px;background:var(--tile);border-radius:6px;font-weight:bold;font-size:.9rem}
+label{display:block;text-align:left;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+#answer{flex:1;min-width:180px}
+#msg{min-height:3em}
+#meter{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:20px}
+#meter i{width:36px;height:8px;border-radius:4px;background:var(--tile)}
+#meter i.on{background:var(--ink)}
+dialog{width:min(496px,calc(100% - 24px));max-width:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+[hidden]{display:none!important}
+body{font-family:"Trebuchet MS",Helvetica,Arial,sans-serif;min-height:100vh}
+button{font-weight:bold;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+button:active:enabled{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#play{background:#6aaa64;color:#121212}
+.logo{display:grid;grid-template-columns:repeat(3,76px);gap:8px;justify-content:center;margin:28px 0}
+.logo b{height:76px;border-radius:12px;display:grid;place-items:center;font-size:2rem;color:#121212;box-shadow:0 5px 0 #0003;animation:pop .4s backwards}
+.logo b:nth-child(3n+1){background:#f9df6d}.logo b:nth-child(3n+2){background:#a0c35a;animation-delay:.12s}.logo b:nth-child(3n){background:#b4a8ff;animation-delay:.24s}
+#grid li{box-shadow:0 4px 0 #0002;animation:pop .3s backwards}
+#grid.shake li{animation:shake .4s}
+#grid.win li{background:#a0c35a;color:#121212}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#hint[data-used="1"]{background:linear-gradient(105deg,var(--bg) 50%,var(--line) 50%)}
+#hint[data-used="2"]{background:var(--line);opacity:1}
+#grid li{color:#121212}
+#grid li:nth-child(7n+1){background:#ff9a9a}
+#grid li:nth-child(7n+2){background:#ffbd7a}
+#grid li:nth-child(7n+3){background:#fbe56b}
+#grid li:nth-child(7n+4){background:#a9dc8c}
+#grid li:nth-child(7n+5){background:#93d0f5}
+#grid li:nth-child(7n+6){background:#aab4f8}
+#grid li:nth-child(7n){background:#d8a9ee}
+#grid.win li{background:#a0c35a}
+#form button{background:#6aaa64;color:#121212}
+#hint:not([data-used="1"],[data-used="2"]){background:#f9df6d;color:#121212}
+#hint[data-used="1"]{background:linear-gradient(105deg,#f9df6d 50%,#aaa 50%);color:#121212}
+#hint[data-used="2"]{color:#121212}
+#next{background:#ffa35c;color:#121212}
+#meter i.on{background:#ff8a5c}
+#game h1{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<div class="logo" aria-hidden="true"><b>?</b><b>?</b><b>?</b><b>?</b><b>?</b><b>?</b></div>
+<h1>Common Thread</h1>
+<p>Every object in this set was chosen for one reason. Can you work out what it was?</p>
+<div class="stack"><button id="play">Play</button><button class="rules">Rules</button></div>
+</section>
+<section id="game" hidden>
+<h1>Common Thread</h1>
+<p id="round"></p>
+<ul id="grid"></ul>
+<form id="form">
+<label for="answer">What rule links them all?</label>
+<div class="row"><input id="answer" autocomplete="off" placeholder="Answer here"><button>Check</button></div>
+</form>
+<p id="msg" role="status"></p>
+<div class="row"><button id="hint"></button><button class="rules">Rules</button><button id="reveal">Reveal</button><button id="next" hidden></button></div>
+<div id="meter" role="img"><i></i><i></i><i></i><span id="lname"></span></div>
+</section>
+<section id="end" hidden>
+<h1>That’s both games</h1>
+<p id="score"></p>
+<p>Come back tomorrow for two new threads.</p>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="rt">
+<h2 id="rt" style="margin:0;font-size:1.2rem">Rules</h2>
+<p>You start with six objects. Type the rule that links them all.</p>
+<p>A hint adds three more objects, and you can use two per puzzle. Guess as often as you like.</p>
+<form method="dialog"><button>Close</button></form>
+</dialog>
+<script>
+const P=[[
+["They are all yellow",/yellow/,"Banana,Lemon,Corn cob,Butter,Cheddar,Rubber duck,Egg yolk,School bus,Sunflower,New York taxi,Canary,Gold star sticker"],
+["They all have wheels",/wheel/,"Train,Bus,Car,Aeroplane,Bicycle,Suitcase with rollers,Office chair,Shopping trolley,Wheelbarrow,Pram,Skateboard,Tractor"],
+["They are all red",/\bred\b/,"Strawberry,Cherry,Raspberry,Tomato,Watermelon flesh,Radish,Fire engine,Stop sign,Ladybird,Aussie postbox,Cooked lobster,Ruby"],
+["They are all round",/round|circ|spher/,"Orange,Watermelon,Pea,Blueberry,Grapefruit,Marble,Globe,Coin,Vinyl record,Dinner plate,Beach ball,Frisbee"],
+["They all have holes",/hole/,"Doughnut,Bagel,Swiss cheese,Crumpet,Colander,Button,Flute,Belt,Drinking straw,Needle,Bead,Key ring"],
+["They all float",/float/,"Cork,Rubber duck,Apple,Beach ball,Ice cube,Orange,Life jacket,Surfboard,Canoe,Pool noodle,Buoy,Log"],
+["They are all white",/white/,"Milk,Sugar cube,Rice grain,Salt,Cotton wool,Golf ball,Chalk,Snowman,Tooth,Pearl,Swan feather,Meringue"],
+["You wear them on your head",/wear|worn|hat/,"Crown,Helmet,Earmuffs,Wig,Visor,Tiara,Beret,Beanie,Sombrero,Bandana,Shower cap,Fascinator"],
+["They are all sticky",/stick|adhes/,"Honey,Jam,Maple syrup,Toffee,Chewing gum,Tree sap,Glue,Sticky tape,Band-Aid,Price label,Fly paper,Blu Tack"],
+["They all have pockets",/pocket/,"Jeans,Cargo shorts,Apron,Blazer,Hoodie,Pita bread,Backpack,Wallet,Pool table,Golf bag,Raincoat,Dressing gown"],
+["They all have stripes",/strip/,"Zebra,Tiger,Bee,Clownfish,Watermelon,Candy cane,Barber’s pole,Deckchair,Referee shirt,Humbug,Pedestrian crossing,US flag"],
+["They all have handles",/handle/,"Mug,Teapot,Frying pan,Bucket,Kettle,Saucepan,Suitcase,Umbrella,Hammer,Toothbrush,Tennis racquet,Broom"],
+["They all have buttons",/button/,"Cardigan,Business shirt,Duffel coat,Calculator,Doorbell,Lift panel,TV remote,Computer mouse,Blender,Game controller,Car radio,Accordion"],
+["They are usually made of glass",/glass/,"Jam jar,Wine bottle,Tumbler,Window pane,Mirror,Marble,Light bulb,Test tube,Snow globe,Magnifying lens,Fishbowl,Vase"]],[
+["They all have keys",/\bkeys?\b/,"Piano,Accordion,Saxophone,Clarinet,Flute,Map,Laptop,Front door,Padlock,Typewriter,Calculator,Car"],
+["They all have a neck",/neck/,"Guitar,Violin,Cello,Banjo,Ukulele,Bottle,T-shirt,Vase,Hourglass,Light bulb,Jumper,Decanter"],
+["They all have teeth",/teeth|tooth/,"Hand saw,Cog,Rake,Chainsaw,Cut key,Comb,Zipper,Postage stamp,Bread knife,Pinking shears,Staple remover,Bike sprocket"],
+["They are all named after places",/(place|cit(y|ies)|town|countr|region|geograph|location)/,"Jeans,Panama hat,Tuxedo,Cashmere scarf,Bermuda shorts,Frankfurter,Champagne,Hamburger,Duffel bag,China plate,Parmesan,Bikini"],
+["They all have legs",/\blegs?\b/,"Table,Chair,Stool,Bed,Bathtub,Trousers,Tripod,Easel,Grand piano,Drawing compass,Ironing board,Spider"],
+["They all have a spine",/spine|backbone/,"Cactus,Hedgehog,Echidna,Sea urchin,Novel,Lionfish,Comic book,Photo album,Snake,Dictionary,Trout,Lizard"],
+["They all have a tongue",/tongue/,"Sneaker,Work boot,Belt buckle,Brass bell,Giraffe,Wagon,Frog,Hiking boot,Football boot,Snake,Cow,Chameleon"],
+["They all have a head but cannot think",/\bheads?\b/,"Lettuce,Cabbage,Broccoli,Garlic,Nail,Pin,Hammer,Match,Drum,Golf club,Arrow,Mop"],
+["They all measure something",/measur/,"Ruler,Tape measure,Bathroom scales,Protractor,Stopwatch,Clock,Thermometer,Barometer,Rain gauge,Speedometer,Sundial,Odometer"],
+["They are all called a pair",/pair/,"Shoes,Socks,Gloves,Earrings,Chopsticks,Jeans,Scissors,Pliers,Glasses,Binoculars,Tweezers,Tongs"],
+["They can all be wound",/w(i|ou)nd/,"Cuckoo clock,Music box,Yo-yo,Jack-in-the-box,Clockwork mouse,Grandfather clock,Garden hose,Cotton reel,Fishing reel,Bandage,Ball of yarn,Retractable tape"],
+["They all have a bridge",/bridge/,"Violin,Guitar,Cello,Ukulele,Banjo,Mandolin,Sunglasses,Nose,Cruise ship,Aircraft carrier,Double bass,Swimming goggles"],
+["They all have a tail",/tail/,"Fox,Whale,Tadpole,Scorpion,Peacock,Aeroplane,Kite,Comet,Coin,Dress shirt,Surfboard,Helicopter"],
+["They are named after people",/people|person|someone/,"Sandwich,Pavlova,Lamington,Wellington boot,Cardigan,Leotard,Teddy bear,Saxophone,Diesel engine,Ferris wheel,Stetson,Braille book"]]];
+const $=id=>document.getElementById(id);let n=0,cur,hints,wrong,won=0;const t=new Date(),d=((Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2026,11,30))/864e5))%14+14)%14;
+function draw(){$("grid").innerHTML=cur[2].split(",").slice(0,6+hints*3).map(s=>`<li>${s}</li>`).join("");$("hint").textContent=`Hint: +3 objects (${2-hints} left)`;$("hint").disabled=hints>1;$("hint").dataset.used=hints}
+function load(){const l=n?1+d%2:0;cur=P[n][d];wrong=false;$("round").textContent=`Game ${n+1} of 2`;$("grid").className="";$("next").hidden=true;$("answer").disabled=$("reveal").disabled=false;document.querySelector("#form button").disabled=false;$("lname").textContent=["Easy","Medium","Hard"][l];$("meter").setAttribute("aria-label","Difficulty: "+$("lname").textContent);document.querySelectorAll("#meter i").forEach((e,i)=>e.className=i<=l?"on":"");hints=0;$("answer").value=$("msg").textContent="";draw()}
+$("play").onclick=()=>{$("home").hidden=true;$("game").hidden=false;load()};
+$("hint").onclick=()=>{hints++;$("grid").className="";draw();};
+function done(text,win){$("msg").textContent=text;if(win){won++;$("grid").className="win"}$("answer").disabled=$("hint").disabled=$("reveal").disabled=true;document.querySelector("#form button").disabled=true;$("next").textContent=n?"See result":"Next game";$("next").hidden=false}
+$("next").onclick=()=>{if(n){$("game").hidden=true;$("end").hidden=false;$("score").textContent=`You solved ${won} of 2.`}else{n=1;load()}};
+$("reveal").onclick=()=>done("The rule: "+cur[0]+".");
+$("answer").onfocus=$("answer").onclick=()=>{if(wrong){$("answer").value="";wrong=false}};
+$("form").onsubmit=e=>{e.preventDefault();const a=$("answer").value.toLowerCase();if(!a.trim())return $("msg").textContent="Type a rule first.";if(cur[1].test(a))return done(`Correct. ${cur[0]}. Hints used: ${hints}.`,true);wrong=true;$("answer").blur();$("msg").textContent="Not quite. Try again or take a hint.";const g=$("grid");g.className="";void g.offsetWidth;g.className="shake";navigator.vibrate?.(150)};
+document.querySelectorAll(".rules").forEach(b=>b.onclick=()=>$("dlg").showModal());
+</script>
+</body>
+</html>
