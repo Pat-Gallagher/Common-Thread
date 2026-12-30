@@ -1,0 +1,31 @@
+// Each puzzle: ["Rule shown to player", /accepted words/, "12 objects, comma separated"]
+// First list is easy, second alternates medium and hard. Keep both lists the same length.
+const P=[[
+["They are all yellow",/yellow/,"Banana,Lemon,Corn cob,Butter,Cheddar,Rubber duck,Egg yolk,School bus,Sunflower,New York taxi,Canary,Gold star sticker"],
+["They all have wheels",/wheel/,"Train,Bus,Car,Aeroplane,Bicycle,Suitcase with rollers,Office chair,Shopping trolley,Wheelbarrow,Pram,Skateboard,Tractor"],
+["They are all red",/\bred\b/,"Strawberry,Cherry,Raspberry,Tomato,Watermelon flesh,Radish,Fire engine,Stop sign,Ladybird,Aussie postbox,Cooked lobster,Ruby"],
+["They are all round",/round|circ|spher/,"Orange,Watermelon,Pea,Blueberry,Grapefruit,Marble,Globe,Coin,Vinyl record,Dinner plate,Beach ball,Frisbee"],
+["They all have holes",/hole/,"Doughnut,Bagel,Swiss cheese,Crumpet,Colander,Button,Flute,Belt,Drinking straw,Needle,Bead,Key ring"],
+["They all float",/float/,"Cork,Rubber duck,Apple,Beach ball,Ice cube,Orange,Life jacket,Surfboard,Canoe,Pool noodle,Buoy,Log"],
+["They are all white",/white/,"Milk,Sugar cube,Rice grain,Salt,Cotton wool,Golf ball,Chalk,Snowman,Tooth,Pearl,Swan feather,Meringue"],
+["You wear them on your head",/wear|worn|hat/,"Crown,Helmet,Earmuffs,Wig,Visor,Tiara,Beret,Beanie,Sombrero,Bandana,Shower cap,Fascinator"],
+["They are all sticky",/stick|adhes/,"Honey,Jam,Maple syrup,Toffee,Chewing gum,Tree sap,Glue,Sticky tape,Band-Aid,Price label,Fly paper,Blu Tack"],
+["They all have pockets",/pocket/,"Jeans,Cargo shorts,Apron,Blazer,Hoodie,Pita bread,Backpack,Wallet,Pool table,Golf bag,Raincoat,Dressing gown"],
+["They all have stripes",/strip/,"Zebra,Tiger,Bee,Clownfish,Watermelon,Candy cane,Barber’s pole,Deckchair,Referee shirt,Humbug,Pedestrian crossing,US flag"],
+["They all have handles",/handle/,"Mug,Teapot,Frying pan,Bucket,Kettle,Saucepan,Suitcase,Umbrella,Hammer,Toothbrush,Tennis racquet,Broom"],
+["They all have buttons",/button/,"Cardigan,Business shirt,Duffel coat,Calculator,Doorbell,Lift panel,TV remote,Computer mouse,Blender,Game controller,Car radio,Accordion"],
+["They are usually made of glass",/glass/,"Jam jar,Wine bottle,Tumbler,Window pane,Mirror,Marble,Light bulb,Test tube,Snow globe,Magnifying lens,Fishbowl,Vase"]],[
+["They all have keys",/\bkeys?\b/,"Piano,Accordion,Saxophone,Clarinet,Flute,Map,Laptop,Front door,Padlock,Typewriter,Calculator,Car"],
+["They all have a neck",/neck/,"Guitar,Violin,Cello,Banjo,Ukulele,Bottle,T-shirt,Vase,Hourglass,Light bulb,Jumper,Decanter"],
+["They all have teeth",/teeth|tooth/,"Hand saw,Cog,Rake,Chainsaw,Cut key,Comb,Zipper,Postage stamp,Bread knife,Pinking shears,Staple remover,Bike sprocket"],
+["They are all named after places",/(place|cit(y|ies)|town|countr|region|geograph|location)/,"Jeans,Panama hat,Tuxedo,Cashmere scarf,Bermuda shorts,Frankfurter,Champagne,Hamburger,Duffel bag,China plate,Parmesan,Bikini"],
+["They all have legs",/\blegs?\b/,"Table,Chair,Stool,Bed,Bathtub,Trousers,Tripod,Easel,Grand piano,Drawing compass,Ironing board,Spider"],
+["They all have a spine",/spine|backbone/,"Cactus,Hedgehog,Echidna,Sea urchin,Novel,Lionfish,Comic book,Photo album,Snake,Dictionary,Trout,Lizard"],
+["They all have a tongue",/tongue/,"Sneaker,Work boot,Belt buckle,Brass bell,Giraffe,Wagon,Frog,Hiking boot,Football boot,Snake,Cow,Chameleon"],
+["They all have a head but cannot think",/\bheads?\b/,"Lettuce,Cabbage,Broccoli,Garlic,Nail,Pin,Hammer,Match,Drum,Golf club,Arrow,Mop"],
+["They all measure something",/measur/,"Ruler,Tape measure,Bathroom scales,Protractor,Stopwatch,Clock,Thermometer,Barometer,Rain gauge,Speedometer,Sundial,Odometer"],
+["They are all called a pair",/pair/,"Shoes,Socks,Gloves,Earrings,Chopsticks,Jeans,Scissors,Pliers,Glasses,Binoculars,Tweezers,Tongs"],
+["They can all be wound",/w(i|ou)nd/,"Cuckoo clock,Music box,Yo-yo,Jack-in-the-box,Clockwork mouse,Grandfather clock,Garden hose,Cotton reel,Fishing reel,Bandage,Ball of yarn,Retractable tape"],
+["They all have a bridge",/bridge/,"Violin,Guitar,Cello,Ukulele,Banjo,Mandolin,Sunglasses,Nose,Cruise ship,Aircraft carrier,Double bass,Swimming goggles"],
+["They all have a tail",/tail/,"Fox,Whale,Tadpole,Scorpion,Peacock,Aeroplane,Kite,Comet,Coin,Dress shirt,Surfboard,Helicopter"],
+["They are named after people",/people|person|someone/,"Sandwich,Pavlova,Lamington,Wellington boot,Cardigan,Leotard,Teddy bear,Saxophone,Diesel engine,Ferris wheel,Stetson,Braille book"]]];
