@@ -23,9 +23,6 @@ label{display:block;text-align:left;margin-top:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 #answer{flex:1;min-width:180px}
 #msg{min-height:3em}
-#meter{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:20px}
-#meter i{width:36px;height:8px;border-radius:4px;background:var(--tile)}
-#meter i.on{background:var(--ink)}
 dialog{width:min(496px,calc(100% - 24px));max-width:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
 [hidden]{display:none!important}
 body{font-family:"Trebuchet MS",Helvetica,Arial,sans-serif;min-height:100vh}
@@ -57,8 +54,13 @@ button:active:enabled{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 #hint[data-used="1"]{background:linear-gradient(105deg,#f9df6d 50%,#aaa 50%);color:#121212}
 #hint[data-used="2"]{color:#121212}
 #next{background:#ffa35c;color:#121212}
-#meter i.on{background:#ff8a5c}
 #game h1{display:none}
+#stats{background:#f9df6d;color:#121212;border-radius:12px;padding:4px 12px;margin-bottom:12px;animation:pop .3s backwards}
+#stats h2{margin:10px 0 0}
+#meter{display:flex;gap:10px;align-items:center;margin-top:20px;font-size:.85rem}
+#meter div{flex:1;position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#a9dc8c,#fbe56b,#ff9a9a)}
+#mark{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;background:var(--ink);border-radius:2px}
+#meter{max-width:360px;margin-left:auto!important;margin-right:auto!important}
 </style>
 </head>
 <body>
@@ -77,14 +79,15 @@ button:active:enabled{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 <label for="answer">What rule links them all?</label>
 <div class="row"><input id="answer" autocomplete="off" placeholder="Answer here"><button>Check</button></div>
 </form>
+<p id="count" role="status"></p>
 <p id="msg" role="status"></p>
+<p id="prev"></p>
+
 <div class="row"><button id="hint"></button><button class="rules">Rules</button><button id="reveal">Reveal</button><button id="next" hidden></button></div>
-<div id="meter" role="img"><i></i><i></i><i></i><span id="lname"></span></div>
+<div id="meter" role="img"><span>Easy</span><div><i id="mark"></i></div><span>Hard</span></div>
 </section>
 <section id="end" hidden>
-<h1>That’s both games</h1>
-<p id="score"></p>
-<p>Come back tomorrow for two new threads.</p>
+<div id="stats"></div>
 </section>
 </main>
 <dialog id="dlg" aria-labelledby="rt">
@@ -95,16 +98,17 @@ button:active:enabled{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 </dialog>
 <script src="puzzles.js"></script>
 <script>
-const $=id=>document.getElementById(id);let n=0,cur,hints,wrong,won=0;const t=new Date(),d=((Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2026,11,30))/864e5))%P[0].length+P[0].length)%P[0].length;
+const $=id=>document.getElementById(id);let tries,n=0,cur,hints,wrong;const t=new Date(),d=((Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2026,11,30))/864e5))%P[0].length+P[0].length)%P[0].length;
 function draw(){$("grid").innerHTML=cur[2].split(",").slice(0,6+hints*3).map(s=>`<li>${s}</li>`).join("");$("hint").textContent=`Hint: +3 objects (${2-hints} left)`;$("hint").disabled=hints>1;$("hint").dataset.used=hints}
-function load(){const l=n?1+d%2:0;cur=P[n][d];wrong=false;$("round").textContent=`Game ${n+1} of 2`;$("grid").className="";$("next").hidden=true;$("answer").disabled=$("reveal").disabled=false;document.querySelector("#form button").disabled=false;$("lname").textContent=["Easy","Medium","Hard"][l];$("meter").setAttribute("aria-label","Difficulty: "+$("lname").textContent);document.querySelectorAll("#meter i").forEach((e,i)=>e.className=i<=l?"on":"");hints=0;$("answer").value=$("msg").textContent="";draw()}
+function load(){cur=P[n][d];$("mark").style.left=cur[3]+"%";$("meter").setAttribute("aria-label",`Difficulty ${cur[3]} out of 100`);wrong=false;tries=new Set;$("count").textContent="Guesses: 0";$("round").textContent=`Game ${n+1} of 2`;$("grid").className="";$("next").hidden=true;$("answer").disabled=$("reveal").disabled=false;document.querySelector("#form button").disabled=false;hints=0;$("answer").value=$("msg").textContent=$("prev").textContent="";draw();$("answer").focus()}
 $("play").onclick=()=>{$("home").hidden=true;$("game").hidden=false;load()};
-$("hint").onclick=()=>{hints++;$("grid").className="";draw();};
-function done(text,win){$("msg").textContent=text;if(win){won++;$("grid").className="win"}$("answer").disabled=$("hint").disabled=$("reveal").disabled=true;document.querySelector("#form button").disabled=true;$("next").textContent=n?"See result":"Next game";$("next").hidden=false}
-$("next").onclick=()=>{if(n){$("game").hidden=true;$("end").hidden=false;$("score").textContent=`You solved ${won} of 2.`}else{n=1;load()}};
+$("hint").onclick=()=>{hints++;$("grid").className="";draw();$("answer").focus();};
+const results=[],count=(k,one,many)=>`${k} ${k===1?one:many}`;
+function done(text,win){$("msg").textContent=text;if(win)$("grid").className="win";$("answer").disabled=$("hint").disabled=$("reveal").disabled=true;document.querySelector("#form button").disabled=true;results[n]={win,rule:cur[0],line:` ${count(tries.size,"guess","guesses")}, ${count(hints,"hint","hints")}${win?"":" (revealed)"}`};$("next").textContent=n?"See results":"Next game";$("next").hidden=false}
+$("next").onclick=()=>{if(!n){n=1;return load()}$("stats").innerHTML=`<h2>${results.every(x=>x.win)?"You did it!":"All done"}</h2>`+results.map((x,i)=>`<h3>Game ${i+1}</h3><p>${x.line}</p><p>Rule: ${x.rule}</p>`).join("");$("game").hidden=true;$("end").hidden=false};
 $("reveal").onclick=()=>done("The rule: "+cur[0]+".");
 $("answer").onfocus=$("answer").onclick=()=>{if(wrong){$("answer").value="";wrong=false}};
-$("form").onsubmit=e=>{e.preventDefault();const a=$("answer").value.toLowerCase();if(!a.trim())return $("msg").textContent="Type a rule first.";if(cur[1].test(a))return done(`Correct. ${cur[0]}. Hints used: ${hints}.`,true);wrong=true;$("answer").blur();$("msg").textContent="Not quite. Try again or take a hint.";const g=$("grid");g.className="";void g.offsetWidth;g.className="shake";navigator.vibrate?.(150)};
+$("form").onsubmit=e=>{e.preventDefault();const a=$("answer").value.toLowerCase();if(!a.trim())return $("msg").textContent="Type a rule first.";const k=a.replace(/[^\p{L}\p{N}]+/gu," ").trim();if(tries.has(k)){$("answer").value="";$("answer").focus();return $("msg").textContent=`You’ve already guessed “${a.trim()}”.`}tries.add(k);$("count").textContent="Guesses: "+tries.size;$("prev").textContent="Previous guess: "+k;if(cur[1].test(a))return done(`Correct. ${cur[0]}.`,true);$("answer").value="";$("answer").focus();$("msg").textContent="Not quite. Try again or take a hint.";const g=$("grid");g.className="";void g.offsetWidth;g.className="shake";navigator.vibrate?.(150)};
 document.querySelectorAll(".rules").forEach(b=>b.onclick=()=>$("dlg").showModal());
 </script>
 </body>
